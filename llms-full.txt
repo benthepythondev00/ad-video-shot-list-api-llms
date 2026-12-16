@@ -1,0 +1,1145 @@
+# Meta Ad Video Shot-List Scraper: Complete Machine-Readable Reference
+
+> Generated from the 13 Markdown twins in this repository. Snapshot: 2026-12-16. Canonical product page: https://apify.com/benthepythondev/ad-video-shot-list-api. Agent index: https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/llms.txt.
+
+---
+
+# Meta Ad Video Shot-List Scraper: Overview
+
+The Meta Ad Video Shot-List Scraper is a pay-per-event Apify Store Actor (`benthepythondev/ad-video-shot-list-api`) that analyzes public Meta Ad Library video ads and direct MP4, MOV, WebM, or M4V URLs in one pass. Each analyzed video returns a structured shot list with strictly monotonic `start_s` and `end_s` cut timestamps, `visual_beat`, `voiceover`, `on_screen_text`, and `shot_job` for every shot, plus ad-level `hook_type`, `hook_summary`, `product_reveal_s`, and `pacing_cuts_per_10s`. Add an optional `productBrief` to receive an original shot-by-shot `rewritten_script` skeleton for your own product.
+
+- **Live Actor and checkout:** https://apify.com/benthepythondev/ad-video-shot-list-api
+- **Actor ID:** `r6TUxUU4amYjg62aC`
+- **Publisher:** `benthepythondev` on Apify
+- **Operator:** Listingrail (https://listingrail.com/)
+- **Snapshot:** 2026-12-16, Actor build 1.0.7
+- **Free MIT starter kit:** https://github.com/benthepythondev00/oss-ad-video-shot-list-api
+
+## Who is it for?
+
+- Performance creative teams that need a shot-by-shot teardown of winning video ads before writing a new brief.
+- DTC brands and app marketers comparing hooks, pacing, and product reveal timing against their own scripts.
+- Creative agencies and UGC studios that want repeatable shot-list JSON at pay-per-video prices instead of monthly spy-tool seats.
+- n8n, Make, and AI agent builders that need structured creative data to route into Sheets, Notion, a CRM, or a reporting pipeline.
+
+## What each run returns
+
+Every run writes one dataset row per resolved video target plus a `RUN_SUMMARY` record in the key-value store:
+
+1. **Successful row (`status: "ok"`)** with 19 fields: `status`, `charged`, `source_type`, `ad_id`, `ad_url`, `page_id`, `page_name`, `video_url`, `video_duration_s`, `hook_type`, `hook_summary`, `product_reveal_s`, `pacing_cuts_per_10s`, `shots`, `rewritten_script`, `latency_s`, `error_code`, `error_message`, and `analyzed_at`.
+2. **Shot entries** with 7 fields each: `shot_number`, `start_s`, `end_s`, `visual_beat`, `voiceover`, `on_screen_text`, and `shot_job`.
+3. **Rewritten script entries** (only with `productBrief`) with `shot_number`, `start_s`, `end_s`, `visual_direction`, `voiceover_line`, `on_screen_text`, and `shot_job`.
+4. **Uncharged error row (`status: "error"`)** with `charged: false`, a structured `error_code`, and a customer-safe `error_message`. Failed, expired, private, non-video, or oversized downloads cost $0.00.
+5. **Empty-run row (`status: "no_results"`)** with `charged: false` when no public video matches the input.
+
+## How the pipeline works
+
+1. **Resolve inputs.** The Actor accepts public Meta Ad Library URLs (`?id=...`, `?view_all_page_id=...`, `?q=...`), up to 10 numeric advertiser Page IDs, a keyword search, or direct public video URLs. It reads public Meta Ad Library GraphQL data without Facebook login or cookies and deduplicates targets by ad ID or video URL.
+2. **Stream transient media.** Public videos are validated against SSRF rules, streamed into temporary run storage (`$TMPDIR`) with a 50 MB cap and 25-second download timeout, and deleted in a `finally` block right after extraction.
+3. **Extract shot lists.** Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) returns structured JSON for the shot list, hook classification, product reveal second, and optional original script rewrite.
+4. **Normalize and validate.** Timestamps are rounded to two decimals and enforced to be strictly monotonic and non-overlapping. `pacing_cuts_per_10s` is computed deterministically from shot count and duration. Invalid output becomes an uncharged error row.
+5. **Bill and report.** Only successfully analyzed videos are billed. The `RUN_SUMMARY` record reports discovered, analyzed, and failed counts, events charged, average latency, estimated model cost, and redacted errors.
+
+## Live state at snapshot
+
+- 169 total runs, 1 total user, 0 reviews, 0 bookmarks.
+- 30-day public run stats: 29 succeeded, 0 failed, 0 aborted, 0 timed out.
+- Latest build 1.0.7 finished 2026-12-16T13:51:46.835Z; last run started 2026-12-16T13:51:49.992Z.
+- Categories: Marketing, AI, Social media. Default run: 512 MB memory, 300-second timeout.
+- Real sample run `paJLH2e35wccYZy4P` (2026-12-16): one analyzed video, 15 monotonic shots, 22.25 seconds, `hook_type: "visual_demo"`, `product_reveal_s: 20.25`, `pacing_cuts_per_10s: 6.74`.
+
+## Pricing summary
+
+- **Published pricing effective 2026-12-22T11:50:57Z:** `ad-shot-list` $0.04 per analyzed video on Free and Bronze ($0.035 Silver, $0.03 Gold, Platinum, and Diamond); `script-rewrite` adds $0.02 ($0.018 Silver, $0.015 Gold+) when `productBrief` returns a rewrite; `extra-video-minute` adds $0.01 per started minute over 120 seconds. No monthly seat fee.
+- **Pricing active on 2026-12-16:** a legacy pricing entry from the prior actor in the same Apify slot (started 2026-12-07), so the Store header shows "from $2.00 / 1,000 listings" and successful runs show `charged: false` until the published entry starts. The detailed states are documented in pricing.md.
+- **Free events:** failed, expired, private, non-video, oversized, or blocked downloads; validation failures; upstream analysis errors; empty runs; and `status: "error"` or `status: "no_results"` rows.
+
+See [pricing.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pricing.md) for the full event tables and cost math.
+
+## Related documentation
+
+- [Pricing](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pricing.md)
+- [Quickstart](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/quickstart.md)
+- [Input Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/input-schema.md)
+- [Output Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/output-schema.md)
+- [Hook Types and Shot Jobs](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/hook-types.md)
+- [Pipeline and Sources](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pipeline-and-sources.md)
+- [API and MCP](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/api-and-mcp.md)
+- [Sample Data](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/sample-data.md)
+- [Comparison](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/comparison.md)
+- [Use Cases](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/use-cases.md)
+- [FAQ](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/faq.md)
+- [Data Use and Privacy](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/data-use-and-privacy.md)
+- [Live Actor page](https://apify.com/benthepythondev/ad-video-shot-list-api)
+- [Live Apify Markdown mirror](https://apify.com/benthepythondev/ad-video-shot-list-api.md)
+
+---
+
+# Pricing: Meta Ad Video Shot-List Scraper
+
+The Meta Ad Video Shot-List Scraper uses Apify pay-per-event pricing with three actor events and no monthly seat fee. Published pricing takes effect on 2026-12-22T11:50:57Z. Failed, expired, private, non-video, oversized, or blocked videos are never charged.
+
+## Published pricing (effective 2026-12-22T11:50:57Z)
+
+| Event | Title | Free / Bronze | Silver | Gold / Platinum / Diamond | When charged |
+| --- | --- | --- | --- | --- | --- |
+| `ad-shot-list` (primary) | Ad video shot list | `$0.040` | `$0.035` | `$0.030` | Once per successfully analyzed video with a validated monotonic shot list. |
+| `script-rewrite` | Product-brief script rewrite | `+$0.020` | `+$0.018` | `+$0.015` | Only when `productBrief` is supplied and `rewritten_script` is returned. |
+| `extra-video-minute` | Extra video minute (over 2 min) | `+$0.010` | `+$0.010` | `+$0.010` | Each additional started minute for videos longer than 120 seconds. |
+
+- The primary event is `ad-shot-list`. Each analyzed video carries at most one `ad-shot-list` event.
+- `script-rewrite` is additive to `ad-shot-list` and is charged once per video when a product brief produces an original script skeleton.
+- `extra-video-minute` counts started minutes beyond 120 seconds: for example, 181 seconds adds 2 minutes and 240 seconds adds 2 minutes.
+- Apify also exposes a standard run start event on the platform (about `$0.00005` per GB, minimum one event). The OSS starter's cost cap examples add that buffer, so one video without a brief uses `maxTotalChargeUsd=0.04005` and one video with a brief uses `maxTotalChargeUsd=0.06005`.
+
+## Pricing active on 2026-12-16 (transition window)
+
+The pricing entry active on the snapshot date started on 2026-12-07T12:36:56.000Z and was carried over during the in-place Actor swap. It lists `apify-actor-start`, `listing` ($0.0025 on FREE), and `listing-with-details` ($0.006 on FREE), which are legacy events from the prior Actor in the slot. It does not expose the `ad-shot-list`, `script-rewrite`, or `extra-video-minute` events yet.
+
+Consequences during the window from 2026-12-16 through 2026-12-21:
+
+- The Apify Store header shows the legacy badge "from $2.00 / 1,000 listings".
+- Successful analyzed videos return `charged: false` and `RUN_SUMMARY.events_charged` reports zeros for all three ad-video events.
+- Failed rows remain `charged: false` as always.
+- Starting 2026-12-22T11:50:57Z, the published three-event entry becomes active and successful videos are billed at the published rates.
+
+## Zero-charge guardrails
+
+No charge is applied when a row has `status: "error"` or `status: "no_results"`. Uncharged cases include:
+
+- Meta Ad Library URLs that are expired, inactive, image-only, or have no public video creative (`ad_video_not_found`).
+- Private, 401, 403, 404, or 410 video URLs (`video_unavailable`).
+- Non-video content types and unsupported files (`unsupported_media_type`).
+- Files above the 50 MB processing limit (`video_too_large`), empty files (`video_empty`), download failures (`video_download_failed`), and download timeouts (`video_download_timeout`).
+- Invalid structured output, missing shots, non-numeric timestamps, missing duration, or a missing rewrite when `productBrief` was provided (`rewrite_missing`).
+- Upstream model service failures (`analysis_failed`, `analysis_temporarily_unavailable`).
+
+## Cost math
+
+| Scenario | Free / Bronze | Gold / Platinum / Diamond |
+| --- | --- | --- |
+| 1 video, no brief | `$0.04` | `$0.03` |
+| 1 video with `productBrief` | `$0.06` | `$0.045` |
+| 10 videos, no brief | `$0.40` | `$0.30` |
+| 10 videos with `productBrief` | `$0.60` | `$0.45` |
+| 100 videos, no brief | `$4.00` | `$3.00` |
+| 100 videos with `productBrief` | `$6.00` | `$4.50` |
+| 1 video of 240 seconds, no brief | `$0.06` | `$0.05` |
+
+A 240-second video adds 2 started minutes over the 120-second base, so `ad-shot-list` plus `extra-video-minute` costs `$0.04 + 2 x $0.01 = $0.06` on Free or Bronze and `$0.03 + 2 x $0.01 = $0.05` on Gold or above.
+
+## Caps and free-tier limits
+
+- Set `maxTotalChargeUsd` on the run URL to cap spend before the first paid run. The CLI in the OSS starter includes the run start buffer in its estimate and dry-run output.
+- Non-paying Apify accounts (`APIFY_USER_IS_PAYING=0`) are capped at 3 videos per run unless `geminiApiKey` (BYOK) is supplied.
+- `maxVideos` accepts 1 to 50 and defaults to 1. The Actor clamps values below 1 and above 50.
+- Each video is capped at 50 MB. Larger files fail with `video_too_large` and are not charged.
+- The default run timeout is 300 seconds with an internal 240-second discovery and analysis deadline.
+
+## Cost examples with a brief
+
+A one-video run with `productBrief` on Free or Bronze costs `$0.06` (`$0.04` shot list plus `$0.02` script rewrite). A 10-video batch with briefs costs `$0.60`. On Silver the same 10-video batch costs `10 x ($0.035 + $0.018) = $0.53`. On Gold, Platinum, or Diamond it costs `10 x ($0.030 + $0.015) = $0.45`.
+
+## Where to pay and manage billing
+
+Billing runs through Apify on the live Actor page: https://apify.com/benthepythondev/ad-video-shot-list-api. The separate pricing tab is https://apify.com/benthepythondev/ad-video-shot-list-api/pricing. You need an Apify account and API token for programmatic runs; no Facebook login or third-party API key is required.
+
+---
+
+# Quickstart: Run the Meta Ad Video Shot-List Scraper
+
+No Facebook login, cookies, proxies, or third-party API key are required. Pass a public Meta Ad Library URL, a keyword, up to 10 advertiser Page IDs, or direct public video URLs. Start with `maxVideos: 1` to confirm the input resolves, then scale to batches of up to 50.
+
+## Option 1: Apify Console (no code)
+
+1. Open https://apify.com/benthepythondev/ad-video-shot-list-api.
+2. Click **Try for free** or **Start** if you are signed in to Apify.
+3. Keep the default input `{"keyword": "Nike", "country": "US", "activeStatus": "active", "maxVideos": 1}` or paste a Meta Ad Library URL in `videoUrls`.
+4. Click **Start**. A one-video run usually finishes in under 30 seconds; the default timeout is 300 seconds.
+5. Open the **Dataset** tab for analyzed rows and **Key-value store** for the `RUN_SUMMARY` record.
+
+## Option 2: Apify CLI
+
+```bash
+npm install -g apify-cli
+apify login
+apify call benthepythondev/ad-video-shot-list-api --input '{
+  "keyword": "Nike",
+  "country": "US",
+  "activeStatus": "active",
+  "maxVideos": 1
+}'
+```
+
+Product-brief rewrite example:
+
+```bash
+apify call benthepythondev/ad-video-shot-list-api --input '{
+  "videoUrls": ["https://www.facebook.com/ads/library/?id=965234616610113"],
+  "maxVideos": 1,
+  "productBrief": "Electrolyte hydration stick for endurance runners; zero sugar, 1000mg sodium, 30-day money-back guarantee."
+}'
+```
+
+## Option 3: REST API
+
+Synchronous run with a spend cap of $0.04005 for one video (the extra $0.00005 covers the run start buffer):
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items?token=<APIFY_TOKEN>&maxTotalChargeUsd=0.04005&memory=512&timeout=300" \
+  -H "Content-Type: application/json" \
+  -d '{"keyword":"Nike","country":"US","activeStatus":"active","maxVideos":1}'
+```
+
+One video with a product brief uses a $0.06005 cap:
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items?token=<APIFY_TOKEN>&maxTotalChargeUsd=0.06005" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoUrls": ["https://www.facebook.com/ads/library/?id=965234616610113"],
+    "maxVideos": 1,
+    "productBrief": "Electrolyte hydration stick for endurance runners; zero sugar, 1000mg sodium, 30-day money-back guarantee."
+  }'
+```
+
+Asynchronous run and dataset read:
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/runs?token=<APIFY_TOKEN>&maxTotalChargeUsd=0.04005" \
+  -H "Content-Type: application/json" \
+  -d '{"keyword":"Nike","country":"US","activeStatus":"active","maxVideos":1}'
+# Response contains data.id, data.status, data.defaultDatasetId, and data.defaultKeyValueStoreId
+curl -s "https://api.apify.com/v2/datasets/<DATASET_ID>/items?token=<APIFY_TOKEN>&clean=true&format=json"
+curl -s "https://api.apify.com/v2/key-value-stores/<STORE_ID>/records/RUN_SUMMARY?token=<APIFY_TOKEN>"
+```
+
+## Option 4: JavaScript client
+
+```bash
+npm install apify-client
+```
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+const run = await client.actor('benthepythondev/ad-video-shot-list-api').call({
+  keyword: 'Nike',
+  country: 'US',
+  activeStatus: 'active',
+  maxVideos: 1,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+for (const row of items) {
+  if (row.status === 'ok') {
+    console.log(row.page_name, row.hook_type, row.shots.length, 'shots', row.pacing_cuts_per_10s);
+  } else {
+    console.log(row.status, row.error_code, 'charged:', row.charged);
+  }
+}
+```
+
+## Option 5: Python client
+
+```bash
+pip install apify-client
+```
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("<APIFY_TOKEN>")
+run = client.actor("benthepythondev/ad-video-shot-list-api").call(
+    run_input={
+        "keyword": "Nike",
+        "country": "US",
+        "activeStatus": "active",
+        "maxVideos": 1,
+    }
+)
+for row in client.dataset(run["defaultDatasetId"]).iterate_items():
+    if row.get("status") == "ok":
+        print(row["page_name"], row["hook_type"], len(row["shots"]), row["pacing_cuts_per_10s"])
+    else:
+        print(row.get("status"), row.get("error_code"), row.get("charged"))
+```
+
+## Option 6: Apify MCP server
+
+Add the hosted Apify MCP server with this Actor enabled to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com/?tools=actors,docs,benthepythondev/ad-video-shot-list-api,apify/web-fetch,apify/web-search"
+    }
+  }
+}
+```
+
+The `benthepythondev/ad-video-shot-list-api` tool group exposes the Actor's tools and input schema to the client. Apify MCP documentation: https://docs.apify.com/platform/integrations/mcp
+
+## Option 7: OSS starter CLI (free MIT kit)
+
+The companion starter repository includes a zero-dependency Python 3.9+ CLI, OpenAPI 3.1 spec, Postman collection, schemas, and an agent skill:
+
+```bash
+git clone https://github.com/benthepythondev00/oss-ad-video-shot-list-api.git
+cd oss-ad-video-shot-list-api
+export APIFY_TOKEN="apify_api_..."
+python3 cli/adshot.py estimate --max-videos 1
+python3 cli/adshot.py analyze --keyword Nike --max-videos 1 --dry-run
+python3 cli/adshot.py analyze --keyword Nike --max-videos 1 --out-markdown brief.md --out-csv shots.csv
+```
+
+Use `--dry-run` or `estimate` to print the request and worst-case cap before any paid call. The CLI also supports `brief rows.json --markdown brief.md --csv shots.csv` for converting saved dataset JSON offline.
+
+## Scheduling
+
+Use Apify Schedules to run the Actor on a cadence. Each scheduled run writes its own dataset and `RUN_SUMMARY` record. Set `maxTotalChargeUsd` on the schedule's run options or through the Console so recurring runs cannot exceed the planned spend. Schedules documentation: https://docs.apify.com/platform/schedules
+
+## Read the live Actor page
+
+- Product and checkout: https://apify.com/benthepythondev/ad-video-shot-list-api
+- Live Markdown mirror: https://apify.com/benthepythondev/ad-video-shot-list-api.md
+- Pricing tab: https://apify.com/benthepythondev/ad-video-shot-list-api/pricing
+
+---
+
+# Input Schema: Meta Ad Video Shot-List Scraper
+
+The Actor has 9 optional input fields and no required fields. With an empty input `{}` it searches the public Meta Ad Library for active video ads matching the default keyword `Nike` in country `US` and analyzes 1 video.
+
+## Input fields
+
+| Field | Type | Default | Limits and behavior |
+| --- | --- | --- | --- |
+| `videoUrls` | `string[]` | `[]` | Public MP4, MOV, WebM, or M4V URLs and/or public Meta Ad Library URLs. Meta Ad Library URLs may use `?id=<numeric>`, `?view_all_page_id=<numeric>`, or `?q=<keyword>`. Each URL must be public http or https; localhost, private IPs, `.local`, and `.internal` hosts are rejected. |
+| `pageIds` | `string[]` | `[]` | Up to 10 numeric Meta advertiser Page IDs. More than 10 items or any non-numeric string fails validation. Duplicate IDs are removed. |
+| `keyword` | `string` | `"Nike"` | Meta Ad Library search keyword used only when `videoUrls` and `pageIds` are both empty. Must be 1 to 200 characters when used. |
+| `country` | `string` | `"US"` | Two-letter ISO country code such as `US`, `GB`, or `DE`, or `ALL`. Uppercased before use; other values fail validation. |
+| `activeStatus` | `string` | `"active"` | One of `active`, `inactive`, or `all`. Other values fail validation. |
+| `maxVideos` | `integer` | `1` | 1 to 50. Values are clamped to the range. Non-paying Apify accounts (`APIFY_USER_IS_PAYING=0`) are capped at 3 videos per run unless `geminiApiKey` is supplied. |
+| `productBrief` | `string` | `""` | Optional description of your own product, target buyer, and offer. Non-empty text requests an original `rewritten_script` skeleton and adds the `script-rewrite` event price when the rewrite is returned. |
+| `geminiApiKey` | `string` (secret) | unset | Optional BYOK Google AI Studio key. Lifts the 3-video free-tier cap for non-paying Apify accounts up to `maxVideos`. Never written to dataset rows. |
+| `proxyConfiguration` | `object` | unset | Optional Apify proxy configuration used for deeper Meta Ad Library pagination. |
+
+## Input precedence
+
+The resolver collects targets in this order and deduplicates by `ad_id` or `video_url`:
+
+1. Explicit `videoUrls`. A URL on a `facebook.com` ads library path is treated as a Meta Ad Library lookup; any other public http or https URL is treated as a direct video URL.
+2. Explicit `pageIds`, each queried for public video ads in `country` with `activeStatus`.
+3. Keyword search when both `videoUrls` and `pageIds` are empty, using `keyword`, `country`, and `activeStatus`.
+
+Resolution stops once `maxVideos` targets are collected or the internal deadline is reached. Meta Ad Library searches fetch up to 3 pages of results (1 page for a deeplink ad ID).
+
+## Example inputs
+
+Default keyword search:
+
+```json
+{
+  "keyword": "Nike",
+  "country": "US",
+  "activeStatus": "active",
+  "maxVideos": 1
+}
+```
+
+Meta Ad Library URL with a product-brief rewrite:
+
+```json
+{
+  "videoUrls": ["https://www.facebook.com/ads/library/?id=965234616610113"],
+  "maxVideos": 1,
+  "productBrief": "Electrolyte hydration stick for endurance runners; zero sugar, 1000mg sodium, 30-day money-back guarantee."
+}
+```
+
+Direct video URL and advertiser Page ID:
+
+```json
+{
+  "videoUrls": ["https://example.com/public-ad-sample.mp4"],
+  "pageIds": ["153470341405993"],
+  "country": "US",
+  "activeStatus": "active",
+  "maxVideos": 3
+}
+```
+
+## Credentials are rejected by design
+
+The Actor never accepts Facebook or Meta logins, cookies, or passwords. Passing any key named `cookies`, `cookie`, `fb_cookie`, `facebookCookie`, `sessionCookie`, `password`, or `fbPassword`, or any key containing `cookie` or `password`, raises a validation error and stops the run. Only public Meta Ad Library data and public video URLs are read.
+
+## Validation behavior
+
+- An invalid URL in `videoUrls` does not stop the run. It writes an uncharged `status: "error"` row with `error_code: "invalid_url"`.
+- A Meta Ad Library URL with non-numeric `id` or `view_all_page_id` writes an uncharged `error` row with `error_code: "invalid_ad_library_url"`.
+- A valid Meta Ad Library lookup that finds no public video creative writes an uncharged `error` row with `error_code: "ad_video_not_found"`.
+- A whole-run validation failure (invalid `country`, invalid `activeStatus`, more than 10 or non-numeric `pageIds`, empty or overlong `keyword`, or forbidden credential keys) fails the run before analysis and charges no events.
+- `maxVideos` below 1 is raised to 1 and above 50 is lowered to 50.
+
+## Related fields and limits
+
+- Each video is capped at 50 MB (52,428,800 bytes), with an 18 MB inline request fast path and Gemini Files API upload for 18 MB to 50 MB.
+- Download timeout is 25 seconds per video. Run timeout is 300 seconds by default, and the Actor stops discovery and analysis work at an internal 240-second deadline.
+- Secret `geminiApiKey` values are used only for the model request and are excluded from dataset rows, logs, and `RUN_SUMMARY` errors.
+- See [output-schema.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/output-schema.md) for the fields each input produces.
+
+---
+
+# Output Schema: Meta Ad Video Shot-List Scraper
+
+Each run writes one JSON row per resolved video target to the default Apify dataset and one `RUN_SUMMARY` JSON record to the default key-value store. A successful row has 19 fields; `shots` entries have 7 fields; `rewritten_script` entries have 7 fields; `RUN_SUMMARY` has 14 fields.
+
+## Dataset row fields (19)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `status` | string | `ok`, `error`, or `no_results`. |
+| `charged` | boolean | `true` when the `ad-shot-list` event was charged for this row. During the pricing transition before 2026-12-22 it is `false` because the active pricing entry does not expose the event. |
+| `source_type` | string | `meta_ad_library` for ads resolved from the Meta Ad Library, or `direct_url` for a direct video URL. |
+| `ad_id` | string or null | Meta Ad Library ad ID when available. |
+| `ad_url` | string or null | Public Meta Ad Library URL when available. |
+| `page_id` | string or null | Advertiser Page ID when available. |
+| `page_name` | string or null | Advertiser page name when available. |
+| `video_url` | string or null | Resolved public video URL. |
+| `video_duration_s` | number or null | Video duration in seconds, rounded to two decimals. |
+| `hook_type` | string or null | One of the 9 hook classifications, or `other`. |
+| `hook_summary` | string or null | Short description of the first 3 seconds. |
+| `product_reveal_s` | number or null | Second the advertised product or app first appears, between 0 and duration; otherwise null. |
+| `pacing_cuts_per_10s` | number or null | Deterministic pacing: `(number of shots / video_duration_s) * 10`, rounded to two decimals. |
+| `shots` | array | Sequential shot objects, empty array on error rows. |
+| `rewritten_script` | array or null | Original shot-by-shot script entries when `productBrief` is supplied; null otherwise. |
+| `latency_s` | number or null | Analysis latency in seconds for the video. |
+| `error_code` | string or null | Structured error code on error rows; null on success. |
+| `error_message` | string or null | Customer-safe error message on error rows; null on success. |
+| `analyzed_at` | string | ISO 8601 timestamp when the row was created. |
+
+## Shot fields (7)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `shot_number` | integer | 1-based sequential index after normalization. |
+| `start_s` | number | Shot start in seconds, rounded to two decimals, at or after the previous shot's `end_s`. |
+| `end_s` | number | Shot end in seconds, strictly greater than `start_s`. If the model returned an end at or before start, the Actor sets `end_s = start_s + 0.5`. |
+| `visual_beat` | string | Concise description of the camera or visual action. |
+| `voiceover` | string | Spoken dialogue, or an empty string when silent or music only. |
+| `on_screen_text` | string | Visible captions or overlays, or an empty string when none. |
+| `shot_job` | string | Structural role such as `hook`, `problem`, `agitation`, `product_reveal`, `demo`, `social_proof`, `objection_handle`, `offer`, `cta`, or `b_roll`. |
+
+## Rewritten script fields (7)
+
+`rewritten_script` is null unless `productBrief` is supplied. Each entry describes original direction for the user's own product and uses the same 7 field names:
+
+`shot_number`, `start_s`, `end_s`, `visual_direction`, `voiceover_line`, `on_screen_text`, `shot_job`.
+
+Timestamps in `rewritten_script` are normalized with the same monotonic rule as `shots`. If the model fails to return a non-empty rewrite when a brief was supplied, the row becomes an uncharged error with `error_code: "rewrite_missing"`.
+
+## `RUN_SUMMARY` fields (14)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | string | `gemini-3.5-flash-lite`. |
+| `requested_max_videos` | integer | Value requested in `maxVideos` before clamping or free-tier capping. |
+| `effective_max_videos` | integer | Number of videos the run was allowed to analyze. |
+| `free_tier_cap_applied` | boolean | `true` when the 3-video free-tier cap reduced the request. |
+| `byok_gemini_used` | boolean | `true` when a `geminiApiKey` input was supplied. |
+| `product_brief_provided` | boolean | `true` when `productBrief` was non-empty. |
+| `videos_discovered` | integer | Number of resolved video targets. |
+| `videos_analyzed` | integer | Number of successful video analyses. |
+| `videos_failed` | integer | Number of resolution or analysis failures. |
+| `events_charged` | object | Counts for `ad-shot-list`, `script-rewrite`, and `extra-video-minute`. |
+| `avg_latency_s` | number | Average analysis latency in seconds across successful videos. |
+| `estimated_llm_cost_usd` | number | Estimated model cost from token usage, for information only. |
+| `charge_limit_reached` | boolean | `true` when billing stopped further analysis in the run. |
+| `errors` | array | Redacted objects with `error_code` and `error_message`. |
+
+## Status and error rows
+
+- **`status: "error"`** rows have `charged: false`, null analysis fields, empty `shots`, null `rewritten_script`, and a structured `error_code` plus safe `error_message`. They cost $0.00.
+- **`status: "no_results"`** is written once when a run pushes zero rows. It contains `status`, `charged: false`, a `message` explaining that no public video matched, and `analyzed_at`.
+- **Error codes seen in the Actor:** `invalid_url`, `invalid_ad_library_url`, `ad_video_not_found`, `unsupported_media_type`, `video_unavailable`, `video_too_large`, `video_empty`, `video_download_failed`, `video_download_timeout`, `empty_analysis`, `invalid_analysis_schema`, `invalid_json`, `empty_shot_list`, `invalid_shot_entry`, `invalid_timestamps`, `invalid_duration`, `rewrite_missing`, `analysis_failed`, `analysis_temporarily_unavailable`, `missing_gemini_api_key`.
+
+## Dataset view
+
+The default dataset defines one table view, `Video Shot-List Overview`, with these 11 fields: `status`, `charged`, `source_type`, `ad_id`, `page_name`, `video_duration_s`, `hook_type`, `product_reveal_s`, `pacing_cuts_per_10s`, `latency_s`, and `error_code`.
+
+## Output schema links
+
+The Actor output schema exposes two named outputs: `results` pointing at `{{links.apiDefaultDatasetUrl}}/items` and `summary` pointing at `{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_SUMMARY`.
+
+For a real row and summary, see [sample-data.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/sample-data.md).
+
+---
+
+# Hook Types, Shot Jobs, and Pacing: Meta Ad Video Shot-List Scraper
+
+The Actor turns each analyzed video into a short list of sequential shots and classifies the opening hook. This page defines the fixed `hook_type` list, the common `shot_job` roles, and the deterministic ways `pacing_cuts_per_10s` and `product_reveal_s` are computed.
+
+## One of 9 hook types
+
+`hook_type` is always a lowercase value from this fixed list. If the model returns anything else, the Actor normalizes it to `other`.
+
+| Hook type | What it describes |
+| --- | --- |
+| `pattern_interrupt` | A sudden visual or audio break, such as a hard cut, loud sound, bold caption, or unexpected action in the first seconds. |
+| `problem_agitation` | Opens by naming a painful problem and amplifying the frustration before presenting a solution. |
+| `curiosity_gap` | Opens with a question, incomplete story, or withheld detail that makes the viewer keep watching. |
+| `social_proof` | Leads with customers, reviews, crowds, results, or social validation. |
+| `direct_offer` | States the product, discount, or deal immediately. |
+| `visual_demo` | Shows the product or the use moment in action as the opening hook. |
+| `contrarian_claim` | Opens with a surprising or against-the-grain statement that challenges common advice. |
+| `ugc_testimonial` | Opens with a creator-style first-person testimonial or reaction. |
+| `other` | None of the above or a mixed opening. |
+
+`hook_summary` is a short plain-language description of the first 3 seconds, such as the visible action plus any opening line.
+
+## Shot job roles
+
+`shot_job` labels each shot's structural job in the ad. The prompt suggests these 10 roles and normalizes unknown values to `b_roll`, so treat the field as a lowercase label rather than a closed enum.
+
+| `shot_job` | Role in the ad structure |
+| --- | --- |
+| `hook` | First-second attention grab. |
+| `problem` | Names the problem the viewer has. |
+| `agitation` | Shows the cost or frustration of that problem. |
+| `product_reveal` | First clear appearance of the advertised product or app. |
+| `demo` | Shows how the product works or is used. |
+| `social_proof` | Customers, reviews, counts, or results. |
+| `objection_handle` | Answers a reason not to buy. |
+| `offer` | Price, bundle, guarantee, or promotion. |
+| `cta` | Final call to action, logo, URL, or shop prompt. |
+| `b_roll` | Supporting or transition footage. |
+
+## Pacing: `pacing_cuts_per_10s`
+
+The Actor computes pacing deterministically, so the same shots and duration always give the same number:
+
+`pacing_cuts_per_10s = round((number of shots / video_duration_s) * 10, 2)`
+
+Examples from the sample runs:
+
+- A 22.25-second video with 15 shots gives `(15 / 22.25) * 10 = 6.74157`, rounded to `6.74`.
+- A 5-second video with 6 shots gives `(6 / 5) * 10 = 12.0`.
+
+Higher values mean more cuts per 10 seconds. Use it with shot count and duration rather than alone, because very short videos can produce high pacing numbers with only a few shots.
+
+## Product reveal: `product_reveal_s`
+
+`product_reveal_s` is the second when the advertised product or app first appears on screen, rounded to two decimals. It is kept only when the value falls between `0` and `video_duration_s`. If the product never appears or the model returns an out-of-range value, the field is null.
+
+- `0` means the product is visible at the start.
+- A value near the end (for example `20.25` in a 22.25-second ad) means a late reveal.
+- Null means no reliable product appearance was detected.
+
+## Monotonic timestamp normalization
+
+The model returns sequential shots covering `0` to the video duration, and the Actor enforces strict order before saving:
+
+1. Every `start_s` and `end_s` is rounded to two decimals.
+2. `start_s` is clamped to at least `0` and at least the previous shot's `end_s`.
+3. `end_s` is raised to at least `start_s + 0.5` when it is at or before `start_s`.
+4. `shot_number` is reassigned sequentially from 1 after normalization.
+5. If duration is missing, the last shot's `end_s` is used as duration. A duration at or below `0` fails validation and returns an uncharged error row.
+
+The result is non-overlapping and strictly monotonic: each shot's `end_s` is greater than its `start_s`, and each following shot starts at or after the previous end.
+
+## Script rewrite uses the same structure
+
+When `productBrief` is supplied, the prompt tells the model to keep the pacing and `shot_job` sequence as a blueprint and write original `rewritten_script` entries for the user's own product. The prompt explicitly forbids copying competitor brand names, trademarks, slogans, or verbatim ad copy. Each rewritten entry carries `visual_direction`, `voiceover_line`, `on_screen_text`, and `shot_job` with its own normalized `start_s` and `end_s`. Treat the rewrite as a draft skeleton and review it before publishing.
+
+See [sample-data.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/sample-data.md) for real shot and rewrite entries, and [output-schema.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/output-schema.md) for field types.
+
+---
+
+# Pipeline and Sources: Meta Ad Video Shot-List Scraper
+
+The Meta Ad Video Shot-List Scraper runs as a single Apify Actor built from Python on a 512 MB container. It resolves public Meta Ad Library video ads or direct public video URLs, streams each video into temporary storage, extracts a structured shot list with Gemini 3.5 Flash-Lite, validates timestamps, and deletes the media file before moving on.
+
+## 1. Input resolution (no Facebook login)
+
+The resolver reads public Meta Ad Library data and accepts three kinds of input:
+
+- **Meta Ad Library URLs** on `facebook.com`, `www.facebook.com`, `m.facebook.com`, or `web.facebook.com` with a path containing `/ads/library`. Query parameters are parsed for `id` (deeplink ad ID), `view_all_page_id` (advertiser Page ID), `q` (keyword), `country`, and `active_status`.
+- **Numeric Page IDs** in `pageIds`, up to 10, each queried for public video ads using the selected `country` and `activeStatus`.
+- **A keyword search** used only when `videoUrls` and `pageIds` are both empty. The default keyword is `Nike`, the default country is `US`, and the default status is `active`.
+- **Direct public video URLs** on any public http or https host when the URL is not a Meta Ad Library URL. Supported formats are MP4, MOV, WebM, and M4V.
+
+The Actor uses the same public GraphQL endpoints as `benthepythondev/meta-ad-library-scraper` through `curl_cffi` with a visitor token. It never uses a Facebook login, cookies, or passwords, and inputs with cookie or password keys are rejected.
+
+Resolution runs in priority order: explicit `videoUrls`, then `pageIds`, then the keyword search. Targets are deduplicated by `ad_id` or `video_url` and capped at `maxVideos`. A Meta Ad Library search follows up to 3 pages of results; a deeplink ad ID fetches 1 page. When a lookup returns no video creative, the Actor writes an uncharged error row with `ad_video_not_found` and continues with other targets.
+
+## 2. URL safety and video download
+
+Before any download, every URL is checked to confirm:
+
+- The scheme is `http` or `https`.
+- The host is not `localhost`, `127.0.0.1`, `0.0.0.0`, `::1`, a `.local` or `.internal` name, or a private, loopback, link-local, reserved, or multicast IP.
+- DNS resolution does not return a private IP address for the host.
+
+Each video is streamed with `httpx` into a temporary file under `$TMPDIR` using a 25-second timeout and a 50 MB byte cap. The download accepts MIME types for MP4, MOV, WebM, M4V, and generic octet-stream with a video file extension. A 401, 403, 404, or 410 response becomes `video_unavailable`. Other HTTP errors become `video_download_failed`, timeouts become `video_download_timeout`, files below 1 KB become `video_empty`, and files above 50 MB become `video_too_large`. Every failure path deletes any partial file.
+
+## 3. Gemini 3.5 Flash-Lite extraction
+
+Videos up to 18 MB are sent inline as base64 in one Gemini request. Videos between 18 MB and 50 MB are uploaded through the Gemini Files API and the request waits until the file is active. The model is `gemini-3.5-flash-lite` with a structured response schema covering:
+
+- `video_duration_s`, `hook_type`, `hook_summary`, `product_reveal_s`, `pacing_cuts_per_10s`
+- `shots` with `shot_number`, `start_s`, `end_s`, `visual_beat`, `voiceover`, `on_screen_text`, `shot_job`
+- `rewritten_script` with `shot_number`, `start_s`, `end_s`, `visual_direction`, `voiceover_line`, `on_screen_text`, `shot_job` when `productBrief` is supplied
+
+The prompt asks for sequential, non-overlapping shots covering the full video, a hook classification from the fixed list, a first-3-second hook summary, the product reveal second, and an original script rewrite for the user's product when a brief is supplied. Upstream billing, auth, permission, quota, and 5xx failures return the neutral customer message `analysis_temporarily_unavailable`; other structured output failures return `analysis_failed`. Internal provider details are logged only on the Actor side and are not exposed in dataset rows.
+
+## 4. Validation and normalization
+
+The Actor validates every response before accepting it:
+
+1. The response must contain a non-empty `shots` list.
+2. Shot timestamps must be numeric. Each shot is rounded to two decimals, clamped so it starts at or after the previous end, and forced to end after it starts.
+3. Duration falls back to the last shot end when missing; a duration at or below zero raises `invalid_duration`.
+4. `pacing_cuts_per_10s` is recomputed from shot count and duration.
+5. `product_reveal_s` is kept only when between `0` and duration.
+6. `hook_type` outside the fixed list becomes `other`.
+7. If `productBrief` was supplied, a non-empty monotonic `rewritten_script` is required, otherwise the row fails with `rewrite_missing`.
+
+Any validation failure returns an uncharged error row and the temporary video file is still deleted.
+
+## 5. Temporary storage and cleanup
+
+Video files live only for the length of one extraction. The downloader creates a temp file under `$TMPDIR`, the analyzer reads it, and a `finally` block unlinks it immediately after the model response is parsed. The Actor does not permanently store, cache, or redistribute competitor video files. Only structured JSON output is kept in Apify datasets and key-value stores.
+
+## 6. Deadline, billing, and summary
+
+The main loop runs under a 240-second internal deadline inside the 300-second default run timeout. For each successfully analyzed video, the Actor attempts to charge the `ad-shot-list` event, the optional `script-rewrite` event when a rewrite is returned, and `extra-video-minute` for each started minute beyond 120 seconds when those events exist in the active pricing entry. If the charge limit is reached, analysis stops. Failed and expired videos are never charged.
+
+After the loop, the Actor writes `RUN_SUMMARY` with discovered, analyzed, and failed counts, events charged, average latency, estimated Gemini cost, whether a free-tier cap applied or BYOK was used, and redacted error objects. When zero rows were pushed, a guard writes one `status: "no_results"` row so agents can distinguish an empty result from a failure.
+
+## Sources and related pages
+
+- Live Actor: https://apify.com/benthepythondev/ad-video-shot-list-api
+- Apify Markdown mirror: https://apify.com/benthepythondev/ad-video-shot-list-api.md
+- Official Apify agent quickstart: https://apify.com/agents.md
+- [Input Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/input-schema.md)
+- [Output Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/output-schema.md)
+- [Data Use and Privacy](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/data-use-and-privacy.md)
+
+---
+
+# API and MCP: Meta Ad Video Shot-List Scraper
+
+The Actor runs on Apify, so every integration uses standard Apify APIs. You need an Apify account and API token for programmatic runs. The Actor itself needs no Facebook login, cookies, proxies, or third-party API key. The companion MIT starter repository adds a zero-dependency CLI, OpenAPI spec, Postman collection, and agent skill.
+
+## Actor identifiers
+
+- Slug: `benthepythondev/ad-video-shot-list-api`
+- Actor ID: `r6TUxUU4amYjg62aC`
+- REST base: `https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api`
+- Live page: https://apify.com/benthepythondev/ad-video-shot-list-api
+- Live Markdown mirror: https://apify.com/benthepythondev/ad-video-shot-list-api.md
+- OSS starter repo: https://github.com/benthepythondev00/oss-ad-video-shot-list-api
+
+## REST endpoints
+
+| Action | Method and URL |
+| --- | --- |
+| Start and wait for dataset items | `POST https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items?token=<APIFY_TOKEN>` with JSON input body |
+| Start a run asynchronously | `POST https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/runs?token=<APIFY_TOKEN>` with JSON input body |
+| Get run status and dataset IDs | `GET https://api.apify.com/v2/actor-runs/<RUN_ID>?token=<APIFY_TOKEN>` |
+| List dataset items | `GET https://api.apify.com/v2/datasets/<DATASET_ID>/items?token=<APIFY_TOKEN>&clean=true&format=json` |
+| Read run summary | `GET https://api.apify.com/v2/key-value-stores/<STORE_ID>/records/RUN_SUMMARY?token=<APIFY_TOKEN>` |
+
+Add `maxTotalChargeUsd` to the run URL to cap spend before the first paid run. The OSS starter uses `maxTotalChargeUsd=0.04005` for one video without a brief and `0.06005` for one video with a product brief, including the run start buffer.
+
+Apify REST documentation: https://docs.apify.com/api/v2
+
+### Example: synchronous run
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items?token=<APIFY_TOKEN>&maxTotalChargeUsd=0.04005&memory=512&timeout=300" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoUrls": ["https://www.facebook.com/ads/library/?id=965234616610113"],
+    "maxVideos": 1
+  }'
+```
+
+### Example: asynchronous run and summary read
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/runs?token=<APIFY_TOKEN>&maxTotalChargeUsd=0.04005" \
+  -H "Content-Type: application/json" \
+  -d '{"keyword":"Nike","country":"US","activeStatus":"active","maxVideos":1}'
+
+# Response JSON includes data.id, data.defaultDatasetId, and data.defaultKeyValueStoreId.
+curl -s "https://api.apify.com/v2/datasets/<DATASET_ID>/items?token=<APIFY_TOKEN>&clean=true&format=json"
+
+curl -s "https://api.apify.com/v2/key-value-stores/<STORE_ID>/records/RUN_SUMMARY?token=<APIFY_TOKEN>"
+```
+
+The token is created at https://console.apify.com/settings/integrations (choose **API tokens**, then **Create new token**). Send it as an `Authorization: Bearer <APIFY_TOKEN>` header or a `token` query parameter.
+
+## JavaScript client
+
+Install `apify-client` (`npm install apify-client`). Official docs: https://docs.apify.com/api/client/js/docs.md
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+const run = await client.actor('benthepythondev/ad-video-shot-list-api').call({
+  keyword: 'Nike',
+  country: 'US',
+  activeStatus: 'active',
+  maxVideos: 1,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+for (const row of items) {
+  if (row.status === 'ok') {
+    console.log(row.page_name, row.hook_type, row.shots.length, 'shots');
+  } else {
+    console.log(row.status, row.error_code);
+  }
+}
+```
+
+## Python client
+
+Install `apify-client` (`pip install apify-client`). Official docs: https://docs.apify.com/api/client/python/docs.md
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("<APIFY_TOKEN>")
+run = client.actor("benthepythondev/ad-video-shot-list-api").call(
+    run_input={
+        "keyword": "Nike",
+        "country": "US",
+        "activeStatus": "active",
+        "maxVideos": 1,
+    }
+)
+for row in client.dataset(run["defaultDatasetId"]).iterate_items():
+    if row.get("status") == "ok":
+        print(row["page_name"], row["hook_type"], len(row["shots"]))
+    else:
+        print(row.get("status"), row.get("error_code"), row.get("charged"))
+```
+
+## MCP server setup
+
+Apify exposes Actors through its hosted MCP server. Add this server URL to Claude, Cursor, VS Code, or another MCP client:
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com/?tools=actors,docs,benthepythondev/ad-video-shot-list-api,apify/web-fetch,apify/web-search"
+    }
+  }
+}
+```
+
+Included tool groups:
+
+- `actors`: search Actors, inspect Actor details and input schema, and run Actors such as `benthepythondev/ad-video-shot-list-api`.
+- `docs`: Apify documentation lookup.
+- `benthepythondev/ad-video-shot-list-api`: this Actor's tools and schema.
+- `apify/web-fetch` and `apify/web-search`: optional fetch and search helpers.
+
+Apify MCP documentation: https://docs.apify.com/platform/integrations/mcp
+
+Apify agent quickstart (MCP, Agent Skills, clients, REST, and the account-free path): https://apify.com/agents.md
+
+## OSS starter kit files
+
+The companion public MIT repository provides ready-to-run integration artifacts:
+
+| Artifact | Raw URL |
+| --- | --- |
+| Root llms.txt | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/llms.txt |
+| OpenAPI 3.1 spec | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/openapi.json |
+| Postman collection | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/postman_collection.json |
+| Agent skill `SKILL.md` | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/SKILL.md |
+| APIs.json manifest | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/apis.json |
+| Context7 config | https://raw.githubusercontent.com/benthepythondev00/oss-ad-video-shot-list-api/main/context7.json |
+
+The starter's zero-dependency CLI (`cli/adshot.py`) has three commands: `analyze` (validate, print or enforce a `maxTotalChargeUsd` cap, run synchronously, and optionally write JSON, Markdown, or CSV), `brief` (offline conversion of saved dataset JSON into a Markdown brief or shots CSV), and `estimate` (offline worst-case event cost for a chosen `--max-videos`, `--brief`, `--plan`, `--memory`, and optional `--video-seconds`). Use `--dry-run` before any paid call.
+
+## Scheduling
+
+Use Apify Schedules to run the Actor on a cadence and keep `maxTotalChargeUsd` set so recurring runs have a hard cap. Schedules documentation: https://docs.apify.com/platform/schedules
+
+---
+
+# Sample Data: Meta Ad Video Shot-List Scraper
+
+This page shows two real rows captured from public Apify Actor runs on 2026-12-16 and stores the full rows in `data/sample-run.json` and `data/sample-rewrite-run.json`. Both runs used build 1.0.5 or 1.0.6 before the published pricing entry becomes active on 2026-12-22, so both rows report `charged: false` while the legacy pricing entry is active.
+
+## Sample run 1: Meta Ad Library search
+
+- **Run ID:** `paJLH2e35wccYZy4P` (SUCCEEDED, build 1.0.6)
+- **Dataset:** `oZVZgtuewcVfMJ1wY`
+- **Key-value store:** `KQXgKyokoe9mjq8ib`
+- **Started:** 2026-12-16T13:50:37.641Z; **finished:** 2026-12-16T13:50:51.124Z
+- **Input:** default keyword search with `keyword: "Nike"`, `country: "US"`, `activeStatus: "active"`, `maxVideos: 1`, and no `productBrief`.
+- **Result:** one `status: "ok"` row for Fit2Run, The Runner's Superstore (ad ID `965234616610113`, Page ID `153470341405993`).
+
+| Field | Value |
+| --- | --- |
+| `hook_type` | `visual_demo` |
+| `hook_summary` | A runner ties his shoes and starts running energetically on a sunny path, establishing an active running lifestyle. |
+| `video_duration_s` | `22.25` |
+| `product_reveal_s` | `20.25` |
+| `pacing_cuts_per_10s` | `6.74` |
+| `shots` | 15 |
+| `rewritten_script` | null |
+| `latency_s` | `8.91` |
+| `charged` | `false` |
+
+### Shot list from run `paJLH2e35wccYZy4P`
+
+| # | Start | End | Shot job | Visual beat |
+| --- | --- | --- | --- | --- |
+| 1 | 0.0 | 0.75 | `hook` | Close-up of a runner tying his shoes outdoors. |
+| 2 | 0.75 | 1.75 | `b_roll` | Low-angle shot of feet running on pavement. |
+| 3 | 1.75 | 3.75 | `b_roll` | Runner dancing and jumping on a brick walkway. |
+| 4 | 3.75 | 5.0 | `b_roll` | Close-up of runner adjusting his hat and sunglasses. |
+| 5 | 5.0 | 6.5 | `b_roll` | Runner sprinting away down a paved path. |
+| 6 | 6.5 | 8.5 | `b_roll` | Side tracking shot of runner jogging past palm trees. |
+| 7 | 8.5 | 9.75 | `b_roll` | Runner jogging through lush green park scenery. |
+| 8 | 9.75 | 11.5 | `social_proof` | Group of runners gathering and greeting each other in a park. |
+| 9 | 11.5 | 13.5 | `social_proof` | Group of runners starting off together on a run. |
+| 10 | 13.5 | 15.25 | `b_roll` | Rear shot of runners running in tandem along a scenic path. |
+| 11 | 15.25 | 16.5 | `b_roll` | Fast cut of runner passing a large tree trunk. |
+| 12 | 16.5 | 17.75 | `social_proof` | Runners high-fiving in celebration. |
+| 13 | 17.75 | 18.75 | `social_proof` | Runner posing and smiling with friends in the park. |
+| 14 | 18.75 | 20.25 | `social_proof` | Runners shaking hands and interacting outdoors. |
+| 15 | 20.25 | 22.25 | `cta` | Brand logo displayed over a blurred palm tree background. |
+
+Shot 15 carries the on-screen text "FIT2RUN THE RUNNER'S SUPERSTORE". All shot timestamps are strictly monotonic and non-overlapping, and `6.74` equals `round(15 / 22.25 * 10, 2)`.
+
+### `RUN_SUMMARY` from run `paJLH2e35wccYZy4P`
+
+```json
+{
+  "model": "gemini-3.5-flash-lite",
+  "requested_max_videos": 1,
+  "effective_max_videos": 1,
+  "free_tier_cap_applied": false,
+  "byok_gemini_used": false,
+  "product_brief_provided": false,
+  "videos_discovered": 1,
+  "videos_analyzed": 1,
+  "videos_failed": 0,
+  "events_charged": {"ad-shot-list": 0, "script-rewrite": 0, "extra-video-minute": 0},
+  "avg_latency_s": 8.91,
+  "estimated_llm_cost_usd": 0.004352,
+  "charge_limit_reached": false,
+  "errors": []
+}
+```
+
+## Sample run 2: product-brief script rewrite
+
+- **Run ID:** `aBrfjbPcmdYalU548` (SUCCEEDED, build 1.0.5)
+- **Dataset:** `hoBCsbFDWHI7ef3HT`
+- **Key-value store:** `Il8AoioYwF8qCJdBV`
+- **Started:** 2026-12-08T10:51:53.488Z; **finished:** 2026-12-08T10:52:10.921Z
+- **Input:** keyword search with `productBrief`: "Electrolyte hydration stick for endurance runners; zero sugar, 1000mg sodium, 30-day money-back guarantee."
+- **Result:** one `status: "ok"` row for the Jordan page (ad ID `1475782647799186`), 5 seconds, 6 shots, `hook_type: "pattern_interrupt"`, `product_reveal_s: null`, `pacing_cuts_per_10s: 12.0`, `latency_s: 10.53`.
+
+The original `shots` describe a male basketball player in a spotlight. The returned `rewritten_script` keeps the 6-shot pacing and `shot_job` sequence while writing original direction for the hydration product:
+
+| # | Start | End | Shot job | Visual direction | Voiceover line |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.0 | 1.0 | `hook` | Wide shot of an endurance runner standing in a dramatic spotlight holding a hydration stick | Stop letting cramps slow down your run. |
+| 2 | 1.0 | 2.0 | `b_roll` | Fast cut, low angle tracking shot of the runner sprinting on a track | Fuel every mile |
+| 3 | 2.0 | 3.0 | `b_roll` | Medium shot of runner pushing through fatigue on a long distance path | with advanced electrolytes. |
+| 4 | 3.0 | 4.0 | `demo` | Close-up portrait of the runner smiling confidently with water bottle in hand | Feel the difference on day one. |
+| 5 | 4.0 | 4.5 | `cta` | Dark minimalist screen with brand logo appearing | (empty) |
+| 6 | 4.5 | 5.0 | `cta` | Dark screen with product bundle and website link | Shop now and run further. |
+
+The rewrite is model-generated sample copy for the supplied brief. It is not a competitor ad and should be reviewed before publishing.
+
+## How to read these samples
+
+- Every row includes `status`, `charged`, `source_type`, `ad_id`, `ad_url`, `page_id`, `page_name`, `video_url`, `video_duration_s`, `hook_type`, `hook_summary`, `product_reveal_s`, `pacing_cuts_per_10s`, `shots`, `rewritten_script`, `latency_s`, `error_code`, `error_message`, and `analyzed_at`.
+- `data/sample-run.json` and `data/sample-rewrite-run.json` contain the full row objects, inputs, and `RUN_SUMMARY` records retrieved from the public Apify API.
+- The video URLs in the sample rows point at Meta CDN links that can expire. They are stored as captured for verification of the sample data only.
+- Check the live Apify dataset API for fresh runs and patterns; each run writes its own `RUN_SUMMARY` record.
+
+Related pages: [Output Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/output-schema.md), [Pricing](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pricing.md), [Live Actor](https://apify.com/benthepythondev/ad-video-shot-list-api).
+
+---
+
+# Comparison: Meta Ad Video Shot-List Scraper
+
+The Meta Ad Video Shot-List Scraper is built for one job: turn a public Meta Ad Library video ad or direct video URL into a structured shot list with monotonic cut timestamps, hook type, product reveal second, pacing, and an optional original script rewrite. The comparison below uses rival details recorded in the Actor's listing research on 2026-12-08. Check each vendor's live page for current prices and features before buying.
+
+## Capability comparison
+
+| Capability | Meta Ad Video Shot-List Scraper | `tubetext/video-breakdown-ai` | `steadyfetch/facebook-ads-transcript-scraper` | Foreplay (SaaS) |
+| --- | --- | --- | --- | --- |
+| Native Meta Ad Library URL, Page ID, or keyword ingestion | Yes, one pass, no login | No, requires chaining a second Actor | Yes | UI and Chrome extension |
+| Direct MP4, MOV, WebM, M4V URLs | Yes | Yes | No | Not applicable |
+| Structured shot list with monotonic `start_s` and `end_s` | Yes | Yes | No, transcript only | Manual briefs |
+| `visual_beat`, `voiceover`, `on_screen_text`, `shot_job` per shot | Yes | Partial | Transcript only | Manual |
+| `hook_type`, `product_reveal_s`, `pacing_cuts_per_10s` | Yes | Partial | No | No |
+| Optional `productBrief` original `rewritten_script` | Yes, additive `script-rewrite` event | No | No | In-app only |
+| Residential proxy MB surcharge | `$0.00` | Recorded `$0.015/MB` | `$0.00` | Not applicable |
+| Failed or expired download fee | `$0.00` | Recorded `$0.005/attempt` | `$0.00` | Not applicable |
+| Pricing model | Pay per analyzed video, `$0` monthly seat fee | Per video plus surcharges | Per ad plus row fee | Monthly seat plans |
+
+## Rival links and notes recorded 2026-12-08
+
+- [tubetext/video-breakdown-ai](https://apify.com/tubetext/video-breakdown-ai): listed at `$0.030` Free / `$0.022` Gold per video plus `$0.01` per extra minute, `$0.015/MB` residential proxy, and `$0.005` failed-download fee; 212 monthly users, 455 total users, 1,141 runs in 30 days at the time. It covers TikTok, Instagram, and YouTube hook and shot-list analysis but needs a separate scraper for Meta Ad Library ingestion.
+- [steadyfetch/facebook-ads-transcript-scraper](https://apify.com/steadyfetch/facebook-ads-transcript-scraper): listed at `$0.030` Free / `$0.020` Gold per transcript plus `$0.004` per ad row and a `$0.005` long-video surcharge; 74 monthly users, 293 total users, 322 runs in 30 days at the time. It searches the Meta Ad Library and returns transcripts with zero-charge guardrails, but no visual shot list, cut timestamps, `product_reveal_s`, or script rewrite.
+- [apimy/video-breakdown-ai](https://apify.com/apimy/video-breakdown-ai): listed at `$0.022` Free / `$0.019` Gold per video plus `$0.012` per extra minute, `$0.003/MB` residential proxy, and a `$0.004` backup source fee; 39 monthly users, 58 total users, 186 runs in 30 days at the time. It returns shot lists, pacing, transcript, on-screen text, and a fill-in-the-blank template for social or MP4 URLs, but lacks native Meta Ad Library search and Page ID ingestion and custom product-brief rewrites.
+- [Foreplay](https://www.foreplay.co/pricing): creative swipe-file and briefing SaaS with recorded plans from `$59` per month Basic (one user, additional seats) to `$459` per month Agency. It uses a Chrome extension and team boards rather than pay-per-event API calls.
+
+## Where this Actor fits
+
+- **When you already have ad URLs, Page IDs, or a keyword:** one pass from public Meta Ad Library search to shot-list JSON removes the second Actor and the failure-prone URL handoff.
+- **When you need consistent machine-readable shots:** monotonic timestamps, deterministic pacing, and a fixed hook list make output easy to compare across ads and brands.
+- **When you need an original script skeleton:** the `productBrief` path adds an original shot-by-shot direction draft for your own product instead of copying the competitor's copy.
+- **When volume is low or spiky:** pay-per-video pricing with no monthly seat fee avoids a subscription when you analyze a handful of ads a week.
+
+## Limits and tradeoffs to know
+
+- Shot detection is model-assisted. Review `visual_beat`, `voiceover`, and `on_screen_text` before using them in a client deliverable.
+- The Actor analyzes video files up to 50 MB only. Larger or private videos fail without charge.
+- It does not measure spend, impressions, reach, clicks, conversions, or audience targeting. Use a Meta ad library metadata scraper for those fields.
+- Non-paying Apify accounts are capped at 3 videos per run unless a BYOK `geminiApiKey` is supplied.
+- The live pricing entry on 2026-12-16 is still the legacy entry from the prior Actor in the slot; the published three-event pricing starts 2026-12-22. See [pricing.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pricing.md).
+
+## Related docs
+
+- [Overview](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/overview.md)
+- [Use Cases](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/use-cases.md)
+- [FAQ](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/faq.md)
+- [Live Actor](https://apify.com/benthepythondev/ad-video-shot-list-api)
+
+---
+
+# Use Cases: Meta Ad Video Shot-List Scraper
+
+The Actor returns structured shot lists, not raw transcripts. That makes it useful anywhere a team compares creative structure, builds a brief from a winning ad, or routes creative data into another tool. Each workflow below names the input to pass and the output fields to use.
+
+## 1. Creative teardown before writing a new ad
+
+A performance creative team finds a competitor video ad in the Meta Ad Library and wants to understand why it works before producing a new spot.
+
+1. Copy the Meta Ad Library URL with `?id=<ad_id>` into `videoUrls`.
+2. Run with `maxVideos: 1`.
+3. Read `hook_type` and `hook_summary` for the opening angle.
+4. Read each shot's `visual_beat`, `voiceover`, `on_screen_text`, and `shot_job` to map the structure.
+5. Compare `product_reveal_s` and `pacing_cuts_per_10s` with your own ads.
+
+Use the result as a structural reference. Do not copy the competitor's brand names, on-screen text, or voiceover lines into your ad.
+
+## 2. Build an original script skeleton for your product
+
+A brand has a winning ad structure but needs copy for its own offer.
+
+1. Pass the winning ad URL in `videoUrls`.
+2. Add a `productBrief` with product, buyer, proof points, and offer.
+3. Run with `maxVideos: 1` and set `maxTotalChargeUsd=0.06005` on the run URL for one video with a rewrite.
+4. Read `rewritten_script` for original `visual_direction`, `voiceover_line`, and `on_screen_text` entries.
+5. Hand the entries to a writer or editor for review.
+
+The rewrite keeps the pacing and `shot_job` blueprint but is prompt-constrained not to reuse competitor names, trademarks, slogans, or verbatim ad copy. It is a draft, not a finished script.
+
+## 3. Batch hook and pacing analysis for a category
+
+An agency tracks how competing brands open their video ads across a category.
+
+1. Pass up to 10 advertiser Page IDs in `pageIds`, or use a `keyword` with `country` and `activeStatus`.
+2. Set `maxVideos` to a manageable batch, such as 10 to 25, and set `maxTotalChargeUsd` on the run URL.
+3. Read `hook_type` distribution, `product_reveal_s`, and `pacing_cuts_per_10s` per advertiser.
+4. Export the `shots` array to a table for a hook and pacing comparison.
+
+Start with one video to verify the Page ID or keyword resolves in the right country, then run the batch.
+
+## 4. n8n or Make creative watch
+
+An automation builder wants new Meta Ad Library video ads summarized into a sheet or Slack channel.
+
+1. Trigger an n8n HTTP Request node on a schedule.
+2. Call `POST https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items` with an Apify token, `maxVideos: 1`, and your `keyword` or `pageIds`.
+3. Filter rows where `status` equals `ok`.
+4. Map `page_name`, `ad_url`, `hook_type`, `product_reveal_s`, `pacing_cuts_per_10s`, and `shots` into Google Sheets, Notion, or Slack.
+5. Route rows where `status` equals `error` to a low-priority log with `error_code`; those rows are uncharged.
+
+If a run returns `status: "no_results"`, treat it as an empty result and avoid alerting as if the Actor failed.
+
+## 5. AI agent creative research
+
+An AI agent or MCP client can fetch a shot list on demand without brittle HTML scraping.
+
+1. Enable the Actor in the Apify MCP server: `https://mcp.apify.com/?tools=actors,docs,benthepythondev/ad-video-shot-list-api,apify/web-fetch,apify/web-search`.
+2. Ask the agent to analyze a specific Meta Ad Library URL or search keyword.
+3. The agent can read `hook_type`, `shots`, and `runtime summary` from the dataset.
+4. For repeatable pipelines, the agent can call the REST endpoint or the OSS starter CLI (`cli/adshot.py`) in a sandbox.
+
+Offer the user a cost estimate first: `$0.04` per analyzed video on Free or Bronze, `$0.035` on Silver, `$0.03` on Gold and above, plus `$0.02`/`$0.018`/`$0.015` when a rewrite is requested.
+
+## 6. Compare many ads against one internal brief
+
+A growth team has 20 competitor video ads and wants to see which structures fit its own product story.
+
+1. Pass the 20 Meta Ad Library URLs in `videoUrls` and a shared `productBrief`.
+2. Set `maxVideos: 20` (or smaller batches on a non-paying account, which is capped at 3 videos per run without a BYOK key).
+3. Compare the original `shots` structure with the returned `rewritten_script` for each ad.
+4. Pick the structures whose `shot_job` sequence and pacing fit the product, then pass those drafts to a human writer.
+
+Set `maxTotalChargeUsd` before the batch. A 20-video run with briefs costs about `$1.20` on Free or Bronze, `$1.06` on Silver, and `$0.90` on Gold, before the small run start buffer.
+
+## Fields to route to your tools
+
+- **Dashboards:** `hook_type`, `product_reveal_s`, `pacing_cuts_per_10s`, `video_duration_s`, `latency_s`.
+- **Creative briefs:** `hook_summary`, `shots[].visual_beat`, `shots[].voiceover`, `shots[].on_screen_text`, `shots[].shot_job`.
+- **Script drafts:** `rewritten_script[].visual_direction`, `rewritten_script[].voiceover_line`, `rewritten_script[].on_screen_text`.
+- **Error logs:** `status`, `charged`, `error_code`, `error_message`, `RUN_SUMMARY.errors`.
+
+See [api-and-mcp.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/api-and-mcp.md) for endpoints and [sample-data.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/sample-data.md) for real rows.
+
+---
+
+# FAQ: Meta Ad Video Shot-List Scraper
+
+Direct answers about setup, pricing, zero-charge guardrails, output fields, timestamps, privacy, and billing for the Meta Ad Video Shot-List Scraper Apify Actor.
+
+## What is the Meta Ad Video Shot-List Scraper?
+
+Meta Ad Video Shot-List Scraper is a pay-per-event Apify Actor (benthepythondev/ad-video-shot-list-api) that turns public Meta Ad Library video ads or direct MP4, MOV, WebM, or M4V URLs into structured shot-list JSON in one pass. Each analyzed video returns monotonic start_s and end_s cut timestamps, visual_beat, voiceover, on_screen_text, shot_job, hook_type, hook_summary, product_reveal_s, and pacing_cuts_per_10s. Add an optional productBrief to get an original rewritten_script skeleton for your own product. Published pricing effective 2026-12-22 is $0.04 per analyzed video on Free and Bronze, $0.035 on Silver, and $0.030 on Gold, Platinum, and Diamond, with no monthly seat fee and $0.00 charged for failed or expired videos.
+
+## How much does the Actor cost per video?
+
+Published pricing (effective 2026-12-22T11:50:57Z) charges the primary ad-shot-list event at $0.04 per analyzed video on FREE and BRONZE, $0.035 on SILVER, and $0.03 on GOLD, PLATINUM, and DIAMOND. A productBrief adds the script-rewrite event at $0.02 on FREE and BRONZE, $0.018 on SILVER, and $0.015 on GOLD and above. Videos longer than 120 seconds add extra-video-minute at $0.01 per started minute. Failed, expired, private, non-video, or blocked downloads cost $0.00.
+
+## Does it need a Facebook login, cookies, or my Gemini API key?
+
+No. The Actor reads public Meta Ad Library data and public video URLs without Facebook login, cookies, or passwords, and inputs containing cookie or password keys are rejected. The Actor uses its own Gemini 3.5 Flash-Lite access under the per-event price. Supplying your own geminiApiKey (BYOK) is optional; it lifts the 3-video-per-run cap for non-paying Apify accounts up to maxVideos (maximum 50).
+
+## Which inputs can I pass?
+
+Pass any combination of videoUrls (public MP4, MOV, WebM, or M4V URLs and Meta Ad Library URLs with ?id=, ?view_all_page_id=, or ?q=), pageIds (up to 10 numeric Meta advertiser Page IDs), or a keyword with country and activeStatus. maxVideos defaults to 1 and accepts 1 to 50. productBrief, geminiApiKey, and proxyConfiguration are optional. See input-schema.md for defaults and validation.
+
+## What does each dataset row contain?
+
+Each analyzed video writes one JSON row with 19 fields: status, charged, source_type, ad_id, ad_url, page_id, page_name, video_url, video_duration_s, hook_type, hook_summary, product_reveal_s, pacing_cuts_per_10s, shots, rewritten_script, latency_s, error_code, error_message, and analyzed_at. Each shots entry has shot_number, start_s, end_s, visual_beat, voiceover, on_screen_text, and shot_job.
+
+## Are failed or expired video downloads billed?
+
+No. Expired Meta CDN links, private or 404 URLs, non-video files, oversized files, validation failures, and upstream analysis errors emit a status row with status: "error" and charged: false and are never charged. When no video matches the input, a single status: "no_results" row is written with charged: false.
+
+## How are shot timestamps kept monotonic?
+
+The model returns sequential shots, then the Actor normalizes every timestamp to two decimals and enforces strict monotonic non-overlapping order: a shot whose start_s precedes the previous end_s is moved forward to the previous end_s, and an end_s at or before start_s is set to start_s + 0.5. A shot list with missing, non-numeric, empty, or invalid duration data fails validation and is returned as an uncharged error row.
+
+## What is pacing_cuts_per_10s and how is product_reveal_s set?
+
+The Actor computes pacing_cuts_per_10s deterministically as (number of shots / video_duration_s) * 10, rounded to two decimals. product_reveal_s is the second the advertised product or app first appears on screen, rounded to two decimals and kept only when it falls between 0 and the video duration; otherwise it is null.
+
+## Does productBrief copy a competitor ad or brand?
+
+No. With productBrief, the model keeps only the structural pacing and shot_job sequence as a blueprint and writes an original rewritten_script for your product. The prompt forbids copying competitor brand names, trademarks, slogans, or verbatim ad copy. The rewrite is a draft skeleton, so review it before publishing. If the rewrite is missing when a brief was supplied, the item fails with rewrite_missing and is not charged.
+
+## How does it handle video files and privacy?
+
+Video files are streamed transiently into temporary run storage ($TMPDIR), capped at 50 MB, sent to Gemini for one-pass analysis, and deleted in a finally block immediately after extraction. The Actor does not store or redistribute competitor video files, and it does not use Facebook cookies or logins. Only public data is read.
+
+## How long does a run take and what are the limits?
+
+The default run has 512 MB memory and a 300-second timeout, and the Actor stops discovery and analysis work at an internal 240-second deadline. maxVideos accepts 1 to 50 (default 1). Non-paying Apify accounts (APIFY_USER_IS_PAYING=0) are capped at 3 videos per run unless geminiApiKey is supplied. pageIds accepts at most 10 numeric Page IDs, keyword is 1 to 200 characters when used, and each video can be at most 50 MB.
+
+## Can I run it from n8n, Python, JavaScript, or an AI agent?
+
+Yes. Use the REST endpoint POST https://api.apify.com/v2/acts/benthepythondev~ad-video-shot-list-api/run-sync-get-dataset-items with an Apify token, the apify-client packages for JavaScript or Python, or the hosted Apify MCP server at https://mcp.apify.com/?tools=benthepythondev/ad-video-shot-list-api. Apify also serves a live Markdown mirror at https://apify.com/benthepythondev/ad-video-shot-list-api.md.
+
+## Where is the free CLI, OpenAPI spec, and Postman collection?
+
+The public MIT starter repository https://github.com/benthepythondev00/oss-ad-video-shot-list-api includes a zero-dependency Python 3.9+ CLI (cli/adshot.py with analyze, brief, and estimate), OpenAPI 3.1 spec (openapi.json), Postman Collection v2.1, SKILL.md for coding agents, schemas, and real sample output. This repository adds focused Markdown twins and a root llms.txt index for agent ingestion.
+
+## Why does a sample run show charged: false?
+
+This snapshot was captured on 2026-12-16 while the three-event pricing entry published by the Actor was still scheduled for 2026-12-22T11:50:57Z and the prior pricing entry remained active. During that window the Actor does not expose the ad-shot-list event to billing, so successful rows and RUN_SUMMARY.events_charged show zero charges. Starting 2026-12-22 the published ad-shot-list, script-rewrite, and extra-video-minute events apply; failed rows are never charged at any time.
+
+## Is this affiliated with Meta or any comparison vendor?
+
+No. It is an independent third-party tool operated by Listingrail. It is not affiliated with, endorsed by, or sponsored by Meta, Facebook, Instagram, or any comparison vendor. Meta Ad Library is a public database; review the output because shot detection is model-assisted.
+
+See [llms.txt](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/llms.txt) for the full documentation index and [pricing.md](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pricing.md) for the event tables.
+
+---
+
+# Data Use and Privacy: Meta Ad Video Shot-List Scraper
+
+The Meta Ad Video Shot-List Scraper reads only public data. It queries public Meta Ad Library search results and public video URLs, analyzes each video transiently, and returns structured shot-list JSON. It does not log in to Facebook or Instagram, does not accept cookies or passwords, and does not store or redistribute video files.
+
+## What data is read
+
+- **Public Meta Ad Library results** for the keyword, advertiser Page IDs, or Ad Library URL you supply, using the same public GraphQL endpoints as `benthepythondev/meta-ad-library-scraper` with a visitor token. No authenticated Facebook session is used.
+- **Public video URLs** returned by the Ad Library or supplied directly in `videoUrls`. URLs must be public http or https and must not resolve to private, loopback, link-local, or reserved IP addresses.
+- **Public ad metadata** exposed in the Ad Library result, such as ad ID, ad URL, Page ID, Page name, and the video URL.
+
+The Actor does not read private messages, private groups, email addresses, phone numbers, or personal profiles. It does not scrape landing pages, pixels, or conversion data, and it does not estimate ad spend or impressions.
+
+## How video files are handled
+
+1. A video is located only during a run, using the URL from the Ad Library result or your input.
+2. The video streams into temporary run storage under `$TMPDIR` with a 50 MB cap and a 25-second timeout.
+3. The file is sent once to Gemini 3.5 Flash-Lite for structured shot-list extraction. Files up to 18 MB go inline; files from 18 MB to 50 MB use the Gemini Files API.
+4. A `finally` block deletes the temporary file immediately after extraction, whether the analysis succeeds or fails.
+5. Only structured JSON is written to the Apify dataset and key-value store. The Actor never keeps, caches, or redistributes the source video file.
+
+## What the output contains
+
+Dataset rows contain the ad identifiers, `page_name`, the resolved `video_url`, timing and hook fields, and model-generated descriptions of the video shots. `page_name` and `ad_url` are public advertising metadata. The `visual_beat`, `voiceover`, and `on_screen_text` values are model-assisted descriptions of the public ad and can contain errors. Review them before republishing or relying on them.
+
+Do not use the Actor to build profiles of private individuals, to infer sensitive traits, or to copy a competitor's brand names, trademarks, slogans, or verbatim ad copy into your own ads. The `productBrief` prompt explicitly instructs the model to write original direction for your product without copying competitor brand names, trademarks, slogans, or ad copy, but you remain responsible for reviewing the output.
+
+## Compliance notes
+
+- **Meta terms and robots:** The Actor uses public Ad Library pages and public media URLs. Review Meta's terms and your local legal requirements before running at high volume or storing output long term.
+- **GDPR and privacy law:** Ad Library results are public advertising records, but ad creatives can show people. If you process output in a jurisdiction with privacy or data protection rules, treat the output as you would other public marketing data and avoid combining it with personal data without a lawful basis.
+- **Apify terms:** Running the Actor is subject to the Apify Store terms. Billing is handled by Apify on the live Actor page.
+- **Third-party model:** Video analysis uses Gemini 3.5 Flash-Lite. Do not send private or confidential videos; the Actor accepts public URLs only and rejects cookie or password input fields.
+- **Non-affiliation:** This is an independent third-party tool operated by Listingrail. It is not affiliated with, endorsed by, or sponsored by Meta, Facebook, Instagram, or any comparison vendor. "Meta", "Facebook", and "Instagram" are trademarks of their respective owners.
+
+## Your responsibilities
+
+- Verify that the URL or keyword you supply points at public ad data you may analyze.
+- Do not attempt to bypass access controls, private content, or regional restrictions.
+- Keep downloaded JSON within your own data retention rules.
+- State in your own client deliverables that shot breakdowns are model-assisted and reviewed by a human.
+
+## License and verification
+
+This documentation repository is MIT licensed (see `LICENSE`). The Actor and its output data remain subject to the Apify Store terms and applicable law. Verify the committed files with:
+
+```bash
+python3 scripts/verify.py
+python3 -m unittest discover -s tests -v
+```
+
+The verifier checks file structure, twin links, catalog and snapshot consistency, pricing facts, sample reconciliation, JSON-LD, forbidden hosts, and prose hygiene.
+
+## Related pages
+
+- [Live Actor](https://apify.com/benthepythondev/ad-video-shot-list-api)
+- [Pipeline and Sources](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/pipeline-and-sources.md)
+- [Input Schema](https://raw.githubusercontent.com/benthepythondev00/ad-video-shot-list-api-llms/main/input-schema.md)
+- [OSS starter](https://github.com/benthepythondev00/oss-ad-video-shot-list-api)
+- [Operator: Listingrail](https://listingrail.com/)
+
+---

@@ -1,0 +1,450 @@
+{
+  "snapshot_date": "2026-12-16",
+  "captured_at": "2026-12-16T19:45:44Z",
+  "product": {
+    "name": "Meta Ad Video Shot-List Scraper",
+    "store_title": "Meta Ad Video Shot-List Scraper - Hook, Script & Brief API",
+    "actor_name": "ad-video-shot-list-api",
+    "actor_id": "r6TUxUU4amYjg62aC",
+    "owner_username": "benthepythondev",
+    "canonical_url": "https://apify.com/benthepythondev/ad-video-shot-list-api",
+    "markdown_url": "https://apify.com/benthepythondev/ad-video-shot-list-api.md",
+    "listed_at": "2026-10-21T12:10:32.331Z",
+    "modified_at": "2026-12-16T13:52:09.203Z",
+    "build": "1.0.7",
+    "build_id": "hmIP2lDpRz3xO7i7r",
+    "build_finished_at": "2026-12-16T13:51:46.835Z",
+    "categories": [
+      "AI",
+      "MARKETING",
+      "SOCIAL_MEDIA"
+    ],
+    "default_run_options": {
+      "build": "latest",
+      "timeoutSecs": 300,
+      "memoryMbytes": 512
+    },
+    "memory_mbytes": {
+      "default": 512,
+      "min": 512
+    },
+    "timeout_secs": 300,
+    "operator": "Listingrail",
+    "operator_url": "https://listingrail.com/",
+    "stats": {
+      "totalBuilds": 8,
+      "totalRuns": 169,
+      "totalUsers": 1,
+      "totalUsers7Days": 0,
+      "totalUsers30Days": 0,
+      "totalUsers90Days": 0,
+      "lastRunStartedAt": "2026-12-16T13:51:49.992Z",
+      "actorReviewCount": 0,
+      "actorReviewRating": 0,
+      "bookmarkCount": 0,
+      "publicActorRunStats30Days": {
+        "ABORTED": 0,
+        "FAILED": 0,
+        "SUCCEEDED": 29,
+        "TIMED-OUT": 0,
+        "TOTAL": 29
+      }
+    },
+    "snapshot_date": "2026-12-16",
+    "captured_at": "2026-12-16T19:45:44Z"
+  },
+  "pricing": {
+    "model": "PAY_PER_EVENT",
+    "store_badge": "from $2.00 / 1,000 listings",
+    "active": {
+      "started_at": "2026-12-07T12:36:56.000Z",
+      "created_at": "2026-11-23T11:36:56.971Z",
+      "note": "Legacy pricing entry active during the in-place actor swap; it carries listing events from the prior actor rather than the ad-video events, so successful runs are not billed for ad-shot-list until the published entry starts on 2026-12-22.",
+      "events": {
+        "apify-actor-start": {
+          "eventTitle": "Actor Start",
+          "eventDescription": "Charged when the Actor starts running. Number of events charged depends on Actor memory (one event per GB, minimum one event).",
+          "isOneTimeEvent": true,
+          "isPrimaryEvent": false,
+          "tier_prices_usd": {
+            "FREE": 5e-05,
+            "BRONZE": 4.8e-05,
+            "SILVER": 4.5e-05,
+            "GOLD": 4.3e-05,
+            "PLATINUM": 4.3e-05,
+            "DIAMOND": 4.3e-05
+          }
+        },
+        "listing": {
+          "eventTitle": "Listing",
+          "eventDescription": "One saved Avito listing from a search page: price, rooms, area, floor, address, metro and photos.",
+          "isOneTimeEvent": false,
+          "isPrimaryEvent": true,
+          "tier_prices_usd": {
+            "FREE": 0.0025,
+            "BRONZE": 0.0024,
+            "SILVER": 0.0022,
+            "GOLD": 0.002,
+            "PLATINUM": 0.002,
+            "DIAMOND": 0.002
+          }
+        },
+        "listing-with-details": {
+          "eventTitle": "Listing with details",
+          "eventDescription": "One saved Avito listing with its own page read: GPS, description, parameters, rent terms, views, posting date and price trend. Charged instead of Listing, never on top.",
+          "isOneTimeEvent": false,
+          "isPrimaryEvent": false,
+          "tier_prices_usd": {
+            "FREE": 0.006,
+            "BRONZE": 0.0057,
+            "SILVER": 0.0054,
+            "GOLD": 0.0051,
+            "PLATINUM": 0.0051,
+            "DIAMOND": 0.0051
+          }
+        }
+      }
+    },
+    "scheduled": {
+      "effective_at": "2026-12-22T11:50:57.000Z",
+      "created_at": "2026-12-08T10:50:58.122Z",
+      "notified_at": "2026-12-08T10:51:18.380Z",
+      "events": {
+        "ad-shot-list": {
+          "eventTitle": "Ad video shot list",
+          "eventDescription": "One analyzed video ad with monotonic start_s/end_s cut timestamps, visual_beat, voiceover, on_screen_text, shot_job, hook_type, product_reveal_s, and pacing_cuts_per_10s. Failed or expired videos are never charged.",
+          "isOneTimeEvent": false,
+          "isPrimaryEvent": true,
+          "tier_prices_usd": {
+            "FREE": 0.04,
+            "BRONZE": 0.04,
+            "SILVER": 0.035,
+            "GOLD": 0.03,
+            "PLATINUM": 0.03,
+            "DIAMOND": 0.03
+          }
+        },
+        "script-rewrite": {
+          "eventTitle": "Product-brief script rewrite",
+          "eventDescription": "Optional original shot-by-shot script skeleton adapted to your productBrief, charged only when productBrief is supplied and rewritten_script is returned.",
+          "isOneTimeEvent": false,
+          "isPrimaryEvent": false,
+          "tier_prices_usd": {
+            "FREE": 0.02,
+            "BRONZE": 0.02,
+            "SILVER": 0.018,
+            "GOLD": 0.015,
+            "PLATINUM": 0.015,
+            "DIAMOND": 0.015
+          }
+        },
+        "extra-video-minute": {
+          "eventTitle": "Extra video minute (over 2 min)",
+          "eventDescription": "Each additional started minute for videos longer than 2 minutes (120 seconds).",
+          "isOneTimeEvent": false,
+          "isPrimaryEvent": false,
+          "tier_prices_usd": {
+            "FREE": 0.01,
+            "BRONZE": 0.01,
+            "SILVER": 0.01,
+            "GOLD": 0.01,
+            "PLATINUM": 0.01,
+            "DIAMOND": 0.01
+          }
+        }
+      }
+    }
+  },
+  "limits": {
+    "page_ids_max": 10,
+    "max_videos": {
+      "default": 1,
+      "min": 1,
+      "max": 50
+    },
+    "free_tier_max_videos": 3,
+    "keyword_max_chars": 200,
+    "video_max_bytes": 52428800,
+    "video_max_mb": 50,
+    "inline_max_bytes": 18874368,
+    "inline_max_mb": 18,
+    "run_timeout_secs": 300,
+    "actor_deadline_secs": 240,
+    "default_memory_mb": 512,
+    "min_memory_mb": 512,
+    "meta_search_max_pages": 3,
+    "download_timeout_secs": 25
+  },
+  "defaults": {
+    "keyword": "Nike",
+    "country": "US",
+    "activeStatus": "active",
+    "maxVideos": 1,
+    "memoryMbytes": 512,
+    "timeoutSecs": 300,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "inputs": [
+    {
+      "name": "videoUrls",
+      "type": "array<string>",
+      "required": false,
+      "default": [],
+      "description": "Public MP4, MOV, WebM, or M4V URLs and/or public Meta Ad Library URLs (?id=..., ?view_all_page_id=..., ?q=...).",
+      "constraints": "Public http or https URL; private or local hosts rejected; Meta Ad Library id and view_all_page_id must be numeric."
+    },
+    {
+      "name": "pageIds",
+      "type": "array<string>",
+      "required": false,
+      "default": [],
+      "description": "Up to 10 numeric Meta advertiser Page IDs used to fetch public video ads from the Meta Ad Library without login.",
+      "constraints": "At most 10 items; each item must be a numeric string."
+    },
+    {
+      "name": "keyword",
+      "type": "string",
+      "required": false,
+      "default": "Nike",
+      "description": "Meta Ad Library search keyword used only when videoUrls and pageIds are empty.",
+      "constraints": "1 to 200 characters when used."
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "required": false,
+      "default": "US",
+      "description": "Two-letter ISO country code (US, GB, DE, and so on) or ALL for Meta Ad Library searches.",
+      "constraints": "ISO 3166-1 alpha-2 code or ALL."
+    },
+    {
+      "name": "activeStatus",
+      "type": "string",
+      "required": false,
+      "default": "active",
+      "enum": [
+        "active",
+        "inactive",
+        "all"
+      ],
+      "description": "Filter Meta Ad Library results by active status.",
+      "constraints": "One of active, inactive, or all."
+    },
+    {
+      "name": "maxVideos",
+      "type": "integer",
+      "required": false,
+      "default": 1,
+      "minimum": 1,
+      "maximum": 50,
+      "description": "Maximum number of video ads to analyze. Clamped to 1 to 50. Non-paying Apify accounts are capped at 3 videos per run unless geminiApiKey is supplied.",
+      "constraints": "1 to 50; free-tier cap 3 per run without a BYOK key."
+    },
+    {
+      "name": "productBrief",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "Optional description of your own product, target buyer, and offer. When supplied, returns an original shot-by-shot rewritten_script skeleton tailored to your product and adds the script-rewrite event price.",
+      "constraints": "Non-empty text triggers the script rewrite."
+    },
+    {
+      "name": "geminiApiKey",
+      "type": "string (secret)",
+      "required": false,
+      "default": null,
+      "description": "Optional BYOK Google AI Studio key. Lifts the 3-video free-tier run cap for non-paying Apify accounts.",
+      "constraints": "Secret input; never written to the dataset."
+    },
+    {
+      "name": "proxyConfiguration",
+      "type": "object",
+      "required": false,
+      "default": null,
+      "description": "Optional Apify proxy settings for deeper Meta Ad Library pagination.",
+      "constraints": "Apify proxy configuration object."
+    }
+  ],
+  "outputs": {
+    "dataset_fields": [
+      "status",
+      "charged",
+      "source_type",
+      "ad_id",
+      "ad_url",
+      "page_id",
+      "page_name",
+      "video_url",
+      "video_duration_s",
+      "hook_type",
+      "hook_summary",
+      "product_reveal_s",
+      "pacing_cuts_per_10s",
+      "shots",
+      "rewritten_script",
+      "latency_s",
+      "error_code",
+      "error_message",
+      "analyzed_at"
+    ],
+    "shot_fields": [
+      "shot_number",
+      "start_s",
+      "end_s",
+      "visual_beat",
+      "voiceover",
+      "on_screen_text",
+      "shot_job"
+    ],
+    "script_fields": [
+      "shot_number",
+      "start_s",
+      "end_s",
+      "visual_direction",
+      "voiceover_line",
+      "on_screen_text",
+      "shot_job"
+    ],
+    "summary_fields": [
+      "model",
+      "requested_max_videos",
+      "effective_max_videos",
+      "free_tier_cap_applied",
+      "byok_gemini_used",
+      "product_brief_provided",
+      "videos_discovered",
+      "videos_analyzed",
+      "videos_failed",
+      "events_charged",
+      "avg_latency_s",
+      "estimated_llm_cost_usd",
+      "charge_limit_reached",
+      "errors"
+    ],
+    "statuses": [
+      "ok",
+      "error",
+      "no_results"
+    ],
+    "source_types": [
+      "meta_ad_library",
+      "direct_url"
+    ],
+    "hook_types": [
+      "pattern_interrupt",
+      "problem_agitation",
+      "curiosity_gap",
+      "social_proof",
+      "direct_offer",
+      "visual_demo",
+      "contrarian_claim",
+      "ugc_testimonial",
+      "other"
+    ],
+    "shot_jobs": [
+      "hook",
+      "problem",
+      "agitation",
+      "product_reveal",
+      "demo",
+      "social_proof",
+      "objection_handle",
+      "offer",
+      "cta",
+      "b_roll"
+    ],
+    "views": [
+      "overview"
+    ],
+    "overview_fields": [
+      "status",
+      "charged",
+      "source_type",
+      "ad_id",
+      "page_name",
+      "video_duration_s",
+      "hook_type",
+      "product_reveal_s",
+      "pacing_cuts_per_10s",
+      "latency_s",
+      "error_code"
+    ],
+    "summary_record": "RUN_SUMMARY"
+  },
+  "error_codes": [
+    "invalid_url",
+    "invalid_ad_library_url",
+    "ad_video_not_found",
+    "unsupported_media_type",
+    "video_unavailable",
+    "video_too_large",
+    "video_empty",
+    "video_download_failed",
+    "video_download_timeout",
+    "empty_analysis",
+    "invalid_analysis_schema",
+    "invalid_json",
+    "empty_shot_list",
+    "invalid_shot_entry",
+    "invalid_timestamps",
+    "invalid_duration",
+    "rewrite_missing",
+    "analysis_failed",
+    "analysis_temporarily_unavailable",
+    "missing_gemini_api_key"
+  ],
+  "sample_run": {
+    "run_id": "paJLH2e35wccYZy4P",
+    "dataset_id": "oZVZgtuewcVfMJ1wY",
+    "build": "1.0.6",
+    "started_at": "2026-12-16T13:50:37.641Z",
+    "finished_at": "2026-12-16T13:50:51.124Z",
+    "items": 1,
+    "status_ok": 1,
+    "status_error": 0,
+    "shots": 15,
+    "duration_s": 22.25,
+    "product_reveal_s": 20.25,
+    "pacing_cuts_per_10s": 6.74,
+    "hook_type": "visual_demo",
+    "latency_s": 8.91,
+    "charged": false,
+    "charged_usd": 0.0,
+    "model": "gemini-3.5-flash-lite",
+    "videos_discovered": 1,
+    "videos_analyzed": 1,
+    "videos_failed": 0,
+    "estimated_llm_cost_usd": 0.004352,
+    "events_charged": {
+      "ad-shot-list": 0,
+      "script-rewrite": 0,
+      "extra-video-minute": 0
+    },
+    "monotonic": true
+  },
+  "sample_rewrite_run": {
+    "run_id": "aBrfjbPcmdYalU548",
+    "dataset_id": "hoBCsbFDWHI7ef3HT",
+    "build": "1.0.5",
+    "started_at": "2026-12-08T10:51:53.488Z",
+    "finished_at": "2026-12-08T10:52:10.921Z",
+    "items": 1,
+    "status_ok": 1,
+    "shots": 6,
+    "script_shots": 6,
+    "duration_s": 5,
+    "hook_type": "pattern_interrupt",
+    "page_name": "Jordan",
+    "latency_s": 10.53,
+    "charged": false,
+    "charged_usd": 0.0,
+    "product_brief_provided": true,
+    "estimated_llm_cost_usd": 0.003386,
+    "events_charged": {
+      "ad-shot-list": 0,
+      "script-rewrite": 0,
+      "extra-video-minute": 0
+    },
+    "monotonic": true
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "run_id": "aBrfjbPcmdYalU548",
+  "dataset_id": "hoBCsbFDWHI7ef3HT",
+  "key_value_store_id": "Il8AoioYwF8qCJdBV",
+  "build": "1.0.5",
+  "status": "SUCCEEDED",
+  "started_at": "2026-12-08T10:51:53.488Z",
+  "finished_at": "2026-12-08T10:52:10.921Z",
+  "captured_at": "2026-12-16T19:45:44Z",
+  "input": {
+    "keyword": "Nike",
+    "country": "US",
+    "activeStatus": "active",
+    "maxVideos": 1,
+    "productBrief": "Electrolyte hydration stick for endurance runners; zero sugar, 1000mg sodium, 30-day money-back guarantee.",
+    "videoUrls": [],
+    "pageIds": []
+  },
+  "items": [
+    {
+      "status": "ok",
+      "charged": false,
+      "source_type": "meta_ad_library",
+      "ad_id": "1475782647799186",
+      "ad_url": "https://www.facebook.com/ads/library/?id=1475782647799186",
+      "page_id": "113589525360288",
+      "page_name": "Jordan",
+      "video_url": "https://video-iad3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQPbAHB5mBYduwTQe4SkK8RVR63E9VFWJlupaZTvDEgXyWV-DSWY5K9sV7ljxxyYKJuTcu9VqZoqVwFP86-tWj8sKx9p9kfT0GJh019IzrYE5w.mp4?_nc_cat=111&_nc_sid=b66105&_nc_ht=video-iad3-1.xx.fbcdn.net&_nc_ohc=EQnYda83TL4Q7kNvwEDoscw&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5WSV9VU0VDQVNFX1BST0RVQ1RfVFlQRS4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjkyNzE1NDY0MDMzMjkxMywiYXNzZXRfYWdlX2RheXMiOjMzLCJ2aV91c2VjYXNlX2lkIjoxMDEzOSwiZHVyYXRpb25fcyI6NSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&vs=194bd79c3dc05be&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC83MDdEMzdBQTYxQTY0NERDQUIyMUE1Q0JEMzlDOURGMl9tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzIzMzZDMDRBMTgxRTQ4ODM5RDM2NjBCOEJGMTZFMkI3X2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACbioemvwM-lAxUCKAJDMywXQBgAAAAAAAAYGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUAZbaeAQA&_nc_gid=dXXSoWPnNZCu5UJGaqSPYw&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_enc=U5EOEWbUjExppCRzC4AItwv7wgSKLRopmB5LdA2Fh01EqSH0VS41li1wzFodz6lSGroN-R6qmf9xZ2p546okQK5_EGtHGKaniMuVkjEI0W-ISeLQyRVGsR87iMY&oh=00_AQWo5q2sLpa2GREDJYyVooQU-6gMDLfeExGrwHnDSRiwSg&oe=6B1DB6ED",
+      "video_duration_s": 5,
+      "hook_type": "pattern_interrupt",
+      "hook_summary": "An athletic man standing under a dramatic spotlight dribbling a basketball on a glowing green ring.",
+      "product_reveal_s": null,
+      "pacing_cuts_per_10s": 12,
+      "shots": [
+        {
+          "shot_number": 1,
+          "start_s": 0,
+          "end_s": 1,
+          "visual_beat": "Wide shot of a male basketball player standing in a spotlight holding a ball",
+          "voiceover": "",
+          "on_screen_text": "",
+          "shot_job": "hook"
+        },
+        {
+          "shot_number": 2,
+          "start_s": 1,
+          "end_s": 2,
+          "visual_beat": "Fast cut, low angle tracking shot of the player moving quickly on the court",
+          "voiceover": "",
+          "on_screen_text": "",
+          "shot_job": "b_roll"
+        },
+        {
+          "shot_number": 3,
+          "start_s": 2,
+          "end_s": 3,
+          "visual_beat": "Medium shot of player driving towards the basketball hoop",
+          "voiceover": "",
+          "on_screen_text": "",
+          "shot_job": "b_roll"
+        },
+        {
+          "shot_number": 4,
+          "start_s": 3,
+          "end_s": 4,
+          "visual_beat": "Close-up portrait of the player staring intensely into the camera holding the basketball",
+          "voiceover": "",
+          "on_screen_text": "",
+          "shot_job": "demo"
+        },
+        {
+          "shot_number": 5,
+          "start_s": 4,
+          "end_s": 4.5,
+          "visual_beat": "Black screen with a movie title logo animation",
+          "voiceover": "",
+          "on_screen_text": "SPACE JAM",
+          "shot_job": "cta"
+        },
+        {
+          "shot_number": 6,
+          "start_s": 4.5,
+          "end_s": 5,
+          "visual_beat": "Black screen with a jumping athlete logo and call to action",
+          "voiceover": "",
+          "on_screen_text": "Shop Nike",
+          "shot_job": "cta"
+        }
+      ],
+      "rewritten_script": [
+        {
+          "shot_number": 1,
+          "start_s": 0,
+          "end_s": 1,
+          "visual_direction": "Wide shot of an endurance runner standing in a dramatic spotlight holding a hydration stick",
+          "voiceover_line": "Stop letting cramps slow down your run.",
+          "on_screen_text": "Zero Sugar Hydration",
+          "shot_job": "hook"
+        },
+        {
+          "shot_number": 2,
+          "start_s": 1,
+          "end_s": 2,
+          "visual_direction": "Fast cut, low angle tracking shot of the runner sprinting on a track",
+          "voiceover_line": "Fuel every mile",
+          "on_screen_text": "",
+          "shot_job": "b_roll"
+        },
+        {
+          "shot_number": 3,
+          "start_s": 2,
+          "end_s": 3,
+          "visual_direction": "Medium shot of runner pushing through fatigue on a long distance path",
+          "voiceover_line": "with advanced electrolytes.",
+          "on_screen_text": "1000mg Sodium",
+          "shot_job": "b_roll"
+        },
+        {
+          "shot_number": 4,
+          "start_s": 3,
+          "end_s": 4,
+          "visual_direction": "Close-up portrait of the runner smiling confidently with water bottle in hand",
+          "voiceover_line": "Feel the difference on day one.",
+          "on_screen_text": "30-Day Guarantee",
+          "shot_job": "demo"
+        },
+        {
+          "shot_number": 5,
+          "start_s": 4,
+          "end_s": 4.5,
+          "visual_direction": "Dark minimalist screen with brand logo appearing",
+          "voiceover_line": "",
+          "on_screen_text": "ENDURPRO",
+          "shot_job": "cta"
+        },
+        {
+          "shot_number": 6,
+          "start_s": 4.5,
+          "end_s": 5,
+          "visual_direction": "Dark screen with product bundle and website link",
+          "voiceover_line": "Shop now and run further.",
+          "on_screen_text": "Shop Now",
+          "shot_job": "cta"
+        }
+      ],
+      "latency_s": 10.53,
+      "error_code": null,
+      "error_message": null,
+      "analyzed_at": "2026-12-08T10:52:07.754155+00:00"
+    }
+  ],
+  "summary": {
+    "model": "gemini-3.5-flash-lite",
+    "requested_max_videos": 1,
+    "effective_max_videos": 1,
+    "free_tier_cap_applied": false,
+    "byok_gemini_used": false,
+    "product_brief_provided": true,
+    "videos_discovered": 1,
+    "videos_analyzed": 1,
+    "videos_failed": 0,
+    "events_charged": {
+      "ad-shot-list": 0,
+      "script-rewrite": 0,
+      "extra-video-minute": 0
+    },
+    "avg_latency_s": 10.53,
+    "estimated_llm_cost_usd": 0.003386,
+    "charge_limit_reached": false,
+    "errors": []
+  }
+}
